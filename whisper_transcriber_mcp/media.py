@@ -121,8 +121,9 @@ class Media:
 
     def save(self, name: str, content: str) -> str:
         """Publish closed UTF-8 data exclusively, even on a collision after staging."""
-        if Path(name).name != name:
+        if not name or Path(name).name != name:
             raise ValueError("Invalid output name.")
+        reject_special(name)
         with self.grant.directory(self.path.parent) as fd:
             parent = self.path.parent if fd is None else Path(".")
             stage = parent / (".transcript-" + secrets.token_hex(16) + ".tmp")

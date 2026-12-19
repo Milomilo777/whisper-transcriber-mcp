@@ -1,6 +1,7 @@
 """One process at a time. State transitions run on the MCP event loop."""
 import asyncio
 import json
+import os
 import secrets
 import subprocess
 import sys
@@ -81,10 +82,11 @@ class Job:
             else:
                 failure = "Check the allowed folder, recording, model and language."
                 with media.open() as file:
-                    before = media.path.stat()
+                    before = os.fstat(file.fileno())
                     segments = await self.worker("worker.py", [str(folder), media.demux, language], file)
-                    after = media.path.stat()
-                    if (not before.st_ino == after.st_ino or before.st_size != after.st_size
+                    with media.open() as current:
+                        after = os.fstat(current.fileno())
+                    if (not os.path.samestat(before, after) or before.st_size != after.st_size
                             or before.st_mtime_ns != after.st_mtime_ns):
                         raise ValueError
                 if self.state == "cancelling":
@@ -93,10 +95,14 @@ class Job:
                     failure = "No speech found. Check the recording."
                     raise ValueError
                 failure = "Could not save all files. Check space, permissions and existing names."
+                self.state = "saving"
                 for fmt in formats:
                     name = f"{media.path.stem}.{self.job_id}.{fmt}"
-                    self.outputs.append(media.save(name, render(segments, fmt)))
-            self.state = "done" if self.state == "running" else "cancelled"
+                    if len(name.encode("utf-8")) > 255:
+                        name = f"transcript.{self.job_id}.{fmt}"
+                    content = await asyncio.to_thread(render, segments, fmt)
+                    self.outputs.append(await asyncio.to_thread(media.save, name, content))
+            self.state = "cancelled" if self.state == "cancelling" else "done"
         except Exception:
             if self.state != "cancelling":
                 self.state, self.error = "failed", failure

@@ -143,7 +143,7 @@ def test_outputs_before_success(jobs: Jobs, monkeypatch: pytest.MonkeyPatch) -> 
     save = Media.save
 
     def checked(self: Media, name: str, content: str) -> str:
-        assert next(reversed(jobs.history.values())).state == "running"
+        assert next(reversed(jobs.history.values())).state == "saving"
         return save(self, name, content)
 
     monkeypatch.setattr(Media, "save", checked)
@@ -162,7 +162,7 @@ def test_outputs_before_success(jobs: Jobs, monkeypatch: pytest.MonkeyPatch) -> 
         assert "&lt;صدا&gt; &amp;" in vtt
         with pytest.raises(ValueError, match="Unknown"):
             Jobs(jobs.grants, jobs.hub).call("job_status", ref)
-        monkeypatch.setattr(Media, "save", lambda *_: os.stat("nonexistent:/failed"))
+        monkeypatch.setattr(Media, "save", lambda *_: os.stat(jobs.hub / "missing"))
         second = jobs.call("transcribe", {"path": "録音.mp3"})
         await jobs.task
         assert jobs.history[second["job_id"]].state == "failed"
@@ -188,3 +188,47 @@ def test_real_stdio_protocol_and_schema(jobs: Jobs) -> None:
                 assert (await client.call_tool("transcribe", args)).isError
 
     asyncio.run(run())
+
+
+def test_long_unicode_filename(jobs: Jobs, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(jobs.hub)
+    monkeypatch.setattr(Job, "worker", AsyncMock(return_value=[(0., 1., TEXT)]))
+    name = "錄" * 80 + ".mp3"
+    (jobs.grants[0].path / name).touch()
+
+    async def run() -> None:
+        job = jobs.call("transcribe", {"path": name})
+        assert jobs.task
+        await jobs.task
+        status = jobs.history[job["job_id"]]
+        assert status.state == "done" and len(Path(status.outputs[0]).name.encode()) <= 255
+
+    asyncio.run(run())
+
+
+def test_source_changed_before_decode(jobs: Jobs, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(jobs.hub)
+    monkeypatch.setattr(Job, "worker", AsyncMock(return_value=[(0., 1., TEXT)]))
+    original = Media.open
+
+    def opened(self: Media) -> Any:
+        file = original(self)
+        with self.path.open("ab") as handle:
+            handle.write(b"edited")
+        return file
+
+    monkeypatch.setattr(Media, "open", opened)
+
+    async def run() -> None:
+        job = jobs.call("transcribe", {"path": "録音.mp3"})
+        assert jobs.task
+        await jobs.task
+        assert jobs.history[job["job_id"]].state == "failed"
+
+    asyncio.run(run())
+
+
+def test_unsafe_output_basename(jobs: Jobs) -> None:
+    media = Media.select("録音.mp3", jobs.grants)
+    with pytest.raises(ValueError):
+        media.save("aux.txt", "forbidden")
