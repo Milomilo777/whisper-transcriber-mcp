@@ -1,0 +1,21 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.Milomilo777/whisper-transcriber-mcp",
+  "title": "Whisper Transcriber",
+  "description": "Transcribe local recordings to text, SRT, VTT or JSON with faster-whisper on your CPU.",
+  "repository": {
+    "url": "https://github.com/Milomilo777/whisper-transcriber-mcp",
+    "source": "github"
+  },
+  "version": "0.1.0",
+  "packages": [
+    {
+      "registryType": "mcpb",
+      "identifier": "https://github.com/Milomilo777/whisper-transcriber-mcp/releases/download/v0.1.0/whisper-transcriber-mcp.mcpb",
+      "transport": {
+        "type": "stdio"
+      },
+      "fileSha256": "2c146712d2958b09330692a3f321321fe83ee7580e69ebefed6fadb0c2924a41"
+    }
+  ]
+}

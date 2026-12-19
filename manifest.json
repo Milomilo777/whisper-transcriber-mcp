@@ -1,0 +1,47 @@
+{
+  "manifest_version": "0.4",
+  "name": "whisper-transcriber-mcp",
+  "display_name": "Whisper Transcriber",
+  "version": "0.1.0",
+  "description": "Save transcripts and subtitles beside recordings in a folder you choose.",
+  "author": {
+    "name": "Whisper Transcriber Suite"
+  },
+  "homepage": "https://github.com/Milomilo777/whisper-transcriber-mcp",
+  "license": "BSD-3-Clause",
+  "server": {
+    "type": "uv",
+    "entry_point": "launch.py",
+    "mcp_config": {
+      "command": "uv",
+      "args": [
+        "run",
+        "--directory",
+        "${__dirname}",
+        "--python",
+        "3.12",
+        "launch.py",
+        "--allow",
+        "${user_config.folder}"
+      ]
+    }
+  },
+  "user_config": {
+    "folder": {
+      "type": "directory",
+      "title": "Recordings folder",
+      "description": "Allow reading recordings and saving new files here and in subfolders.",
+      "required": true
+    }
+  },
+  "compatibility": {
+    "platforms": [
+      "win32",
+      "darwin",
+      "linux"
+    ],
+    "runtimes": {
+      "python": ">=3.11"
+    }
+  }
+}
