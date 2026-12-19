@@ -1,0 +1,29 @@
+# Run by hand after the GitHub release exists: the registry checks the released file.
+name: Publish to the MCP registry
+on: workflow_dispatch
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - name: Check the released file against server.json
+        run: |
+          set -euo pipefail
+          curl -fsSL -o bundle.mcpb "$(jq -r '.packages[0].identifier' server.json)"
+          echo "$(jq -r '.packages[0].fileSha256' server.json)  bundle.mcpb" | sha256sum --check
+      - name: Get mcp-publisher
+        run: |
+          set -euo pipefail
+          curl -fsSL -o publisher.tgz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.38/mcp-publisher_linux_amd64.tar.gz
+          echo "c557e5c544e38d598f39db471d79deb9380fbf59e4dd8257360fdd5ad955b4a9  publisher.tgz" | sha256sum --check
+          tar xzf publisher.tgz mcp-publisher
+      - run: ./mcp-publisher validate
+      - run: ./mcp-publisher login github-oidc
+      - run: ./mcp-publisher publish

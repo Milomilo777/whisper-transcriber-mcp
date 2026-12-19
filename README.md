@@ -8,6 +8,13 @@ No app, account, API key or separate FFmpeg install is needed.
 
 ## Install
 
+**Claude Desktop:** download
+[whisper-transcriber-mcp.mcpb](https://github.com/Milomilo777/whisper-transcriber-mcp/releases/latest/download/whisper-transcriber-mcp.mcpb),
+open Settings → Extensions → Advanced settings → Install Extension and pick the
+file. Claude asks which folder it may use. The file is not signed.
+
+**Other clients:**
+
 Choose a folder just for recordings. The assistant can request transcription
 of files there and in its subfolders. Keep private files elsewhere.
 
@@ -18,19 +25,19 @@ dependencies if your client times out during installation. Press Ctrl+C
 when it starts waiting for input.
 
 ```sh
-uvx --python 3.12 --from git+https://github.com/Milomilo777/whisper-transcriber-mcp.git@main whisper-transcriber-mcp --allow "FOLDER"
+uvx --python 3.12 --from git+https://github.com/Milomilo777/whisper-transcriber-mcp.git@v0.1.0 whisper-transcriber-mcp --allow "FOLDER"
 ```
 
 [Claude Code](https://code.claude.com/docs/en/mcp)
 
 ```sh
-claude mcp add --transport stdio whisper -- uvx --python 3.12 --from git+https://github.com/Milomilo777/whisper-transcriber-mcp.git@main whisper-transcriber-mcp --allow "FOLDER"
+claude mcp add --transport stdio whisper -- uvx --python 3.12 --from git+https://github.com/Milomilo777/whisper-transcriber-mcp.git@v0.1.0 whisper-transcriber-mcp --allow "FOLDER"
 ```
 
 [Codex](https://developers.openai.com/codex/mcp/)
 
 ```sh
-codex mcp add whisper -- uvx --python 3.12 --from git+https://github.com/Milomilo777/whisper-transcriber-mcp.git@main whisper-transcriber-mcp --allow "FOLDER"
+codex mcp add whisper -- uvx --python 3.12 --from git+https://github.com/Milomilo777/whisper-transcriber-mcp.git@v0.1.0 whisper-transcriber-mcp --allow "FOLDER"
 ```
 
 [Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) and [Cursor](https://cursor.com/docs/mcp) — Add this command to
@@ -44,7 +51,7 @@ Merge the `whisper` entry if you already have servers.
       "command": "uvx",
       "args": [
         "--python", "3.12", "--from",
-        "git+https://github.com/Milomilo777/whisper-transcriber-mcp.git@main",
+        "git+https://github.com/Milomilo777/whisper-transcriber-mcp.git@v0.1.0",
         "whisper-transcriber-mcp", "--allow", "FOLDER"
       ]
     }
@@ -52,7 +59,7 @@ Merge the `whisper` entry if you already have servers.
 }
 ```
 
-Restart your client. Replace `@main` with a reviewed commit to pin the code.
+Restart your client. Replace `@v0.1.0` with a newer version to update.
 You can repeat `--allow` for more folders. Use absolute recording paths then.
 
 ## Try it
