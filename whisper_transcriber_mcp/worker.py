@@ -17,7 +17,7 @@ def deny_external(*args: Any) -> None:
 
 def blocks(source: BinaryIO, demux: str) -> Iterator[np.ndarray]:
     # Select the demuxer explicitly and disable secondary opens, including playlists.
-    with av.open(source, format=demux, io_open=deny_external,
+    with av.open(source, mode="r", format=demux, io_open=deny_external,
                  options={"protocol_whitelist": "none"}) as container:
         resampler = av.AudioResampler(format="s16", layout="mono", rate=RATE)
         pending = bytearray()
