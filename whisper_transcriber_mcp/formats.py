@@ -28,5 +28,7 @@ def render(segments: list[Segment], fmt: str) -> str:
         a = max(0, round(start * 1000))
         b = max(a + 1, round(end * 1000))
         lines.append(f"{stamp(a, sep)} --> {stamp(b, sep)}\n")
-        lines.append(html.escape(" ".join(text.splitlines()), quote=False) + "\n\n")
+        line = " ".join(text.splitlines())
+        # WebVTT needs entities. SubRip has none, so players would show them as text.
+        lines.append((html.escape(line, quote=False) if vtt else line) + "\n\n")
     return "".join(lines)

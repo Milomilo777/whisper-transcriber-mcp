@@ -11,12 +11,7 @@ No app, account, API key or separate FFmpeg install is needed.
 Choose a folder just for recordings. The assistant can request transcription
 of files there and in its subfolders. Keep private files elsewhere.
 
-**Claude Desktop** — Download [whisper-transcriber-mcp.mcpb](https://github.com/Milomilo777/whisper-transcriber-mcp/releases/latest/download/whisper-transcriber-mcp.mcpb).
-Open it in Claude Desktop, choose your folder and enable the extension.
-Use a Desktop version with [uv extension support](https://github.com/modelcontextprotocol/mcpb/blob/main/MANIFEST.md#uv-runtime-v04).
-The first launch installs Python dependencies.
-
-**Other clients** — Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
+Install [uv](https://docs.astral.sh/uv/getting-started/installation/)
 and Git. Replace `FOLDER` with the full path to an existing folder. On Windows,
 use forward slashes in JSON. Run the server command once to cache the
 dependencies if your client times out during installation. Press Ctrl+C
@@ -38,7 +33,8 @@ claude mcp add --transport stdio whisper -- uvx --python 3.12 --from git+https:/
 codex mcp add whisper -- uvx --python 3.12 --from git+https://github.com/Milomilo777/whisper-transcriber-mcp.git@main whisper-transcriber-mcp --allow "FOLDER"
 ```
 
-[Cursor](https://cursor.com/docs/mcp) — Add this command to `~/.cursor/mcp.json`.
+[Claude Desktop](https://modelcontextprotocol.io/docs/develop/connect-local-servers) and [Cursor](https://cursor.com/docs/mcp) — Add this command to
+`claude_desktop_config.json` or `~/.cursor/mcp.json`.
 Merge the `whisper` entry if you already have servers.
 
 ```json

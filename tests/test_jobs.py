@@ -175,7 +175,7 @@ def test_outputs_before_success(jobs: Jobs, monkeypatch: pytest.MonkeyPatch) -> 
         assert txt == TEXT + "\n" and json.loads(data)[0]["text"] == TEXT
         assert srt.startswith("1\n01:00:00,000 --> 01:00:00,001\n")
         assert vtt.startswith("WEBVTT\n\n01:00:00.000 --> 01:00:00.001\n")
-        assert "&lt;صدا&gt; &amp;" in vtt
+        assert "&lt;صدا&gt; &amp;" in vtt and "<صدا> &" in srt
         with pytest.raises(ValueError, match="Unknown"):
             Jobs(jobs.grants, jobs.hub).call("job_status", ref)
         monkeypatch.setattr(Media, "save", lambda *_: os.stat(jobs.hub / "missing"))
