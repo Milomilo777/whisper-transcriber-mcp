@@ -187,6 +187,8 @@ def test_outputs_before_success(jobs: Jobs, monkeypatch: pytest.MonkeyPatch) -> 
 
 
 def test_real_stdio_protocol_and_schema(jobs: Jobs) -> None:
+    # A missing model must not mask invalid arguments accepted by the server.
+    install(jobs.hub)
     params = StdioServerParameters(
         command=sys.executable,
         args=["-I", "-c", "from whisper_transcriber_mcp.server import main; main()",
@@ -198,7 +200,9 @@ def test_real_stdio_protocol_and_schema(jobs: Jobs) -> None:
         async with stdio_client(params) as (reader, writer), ClientSession(reader, writer) as client:
             await client.initialize()
             assert len((await client.list_tools()).tools) == 5
-            assert not (await client.call_tool("list_models", {})).isError
+            models_result = await client.call_tool("list_models", {})
+            assert models_result.structuredContent and "tiny" in models_result.structuredContent["installed"]
+            assert (await client.call_tool("list_models", {"allow": "."})).isError
             for args in [{"path": "../外.mp3"}, {"path": "録音.mp3", "model": "../remote"},
                          {"path": "録音.mp3", "allow": "."}, {"path": "録音.mp3", "formats": ["../x"]}]:
                 assert (await client.call_tool("transcribe", args)).isError
