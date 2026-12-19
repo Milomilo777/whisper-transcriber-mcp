@@ -40,8 +40,13 @@ def test_missing_model_never_starts_download(jobs: Jobs, monkeypatch: pytest.Mon
     assert models.suite_models() == jobs.hub.parent / "cache" / "models"
     folder = install(jobs.hub)
     (folder / "tokenizer.json").write_bytes(b"")
-    with pytest.raises(ValueError, match="missing"):
-        jobs.call("transcribe", {"path": "録音.mp3"})
+    async def missing() -> None:
+        with pytest.raises(ValueError, match="missing"):
+            jobs.call("transcribe", {"path": "録音.mp3"})
+
+    with monkeypatch.context() as patch:
+        patch.setattr(Job, "worker", AsyncMock(return_value=[]))
+        asyncio.run(missing())
     assert not jobs.task and not models.CACHE.exists()
     (folder / "tokenizer.json").write_text("{}")
     assert jobs.call("list_models", {})["installed"] == ["tiny"]
@@ -102,6 +107,19 @@ def test_bounded_decoder_and_no_external_opens(monkeypatch: pytest.MonkeyPatch) 
     assert [len(block) for block in worker.blocks(audio, "wav")] == [8000, 8000, 2000]
 
 
+def test_cancel_running_duplicate_refused(jobs: Jobs, monkeypatch: pytest.MonkeyPatch) -> None:
+    install(jobs.hub)
+    monkeypatch.setattr(Job, "worker", AsyncMock(return_value=[]))
+
+    async def run() -> None:
+        jobs.call("transcribe", {"path": "録音.mp3"})
+        with pytest.raises(ValueError, match="active"):
+            jobs.call("transcribe", {"path": "録音.mp3"})
+        await jobs.close()
+
+    asyncio.run(run())
+
+
 def test_cancel_running_process(jobs: Jobs, monkeypatch: pytest.MonkeyPatch) -> None:
     install(jobs.hub)
     spawn = asyncio.create_subprocess_exec
@@ -120,8 +138,6 @@ def test_cancel_running_process(jobs: Jobs, monkeypatch: pytest.MonkeyPatch) -> 
         args = {"path": "録音.mp3"}
         first = jobs.call("transcribe", args)
         assert first["state"] == "running"
-        with pytest.raises(ValueError, match="active"):
-            jobs.call("transcribe", args)
         await asyncio.wait_for(started.wait(), 5)
         ref = {"job_id": first["job_id"]}
         assert jobs.call("cancel_job", ref)["state"] == "cancelling"

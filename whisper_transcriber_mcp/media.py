@@ -5,6 +5,7 @@ import os
 import re
 import secrets
 import stat
+import sys
 from contextlib import ExitStack, contextmanager, suppress
 from dataclasses import dataclass
 from pathlib import Path, PureWindowsPath
@@ -30,6 +31,8 @@ def reject_special(raw: str) -> None:
 
 def pin_windows(directory: Path, stack: ExitStack) -> None:
     # Open the reparse point itself. Deny rename/delete until publication ends.
+    if sys.platform != "win32":
+        raise OSError("Windows only.")
     import ctypes
     from ctypes import wintypes
 
